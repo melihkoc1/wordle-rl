@@ -20,6 +20,7 @@ Yapay Zeka Uzman Sistemler dersi projesi. Python 3.10+, Gymnasium, NumPy, PyTorc
 | `run_baselines.py` | Baseline'ları 5 seed'de değerlendirir → `results/baselines.csv` |
 | `masked_dqn.py` | ReplayBuffer, QNetwork (dueling), MaskedDQNAgent (double), eğitim + ablation |
 | `plot_curves.py` | Ortak formattaki eğri CSV'lerini (DQN + PPO) tek grafiğe çizer |
+| `watch_play.py` | Ajanların oyununu terminalde adım adım, renkli karelerle izleme |
 | `tests/test_feedback.py` | 12 tekrarlı harf durumu + matris/ortam testleri |
 
 ## Kurulum
@@ -37,6 +38,9 @@ python run_baselines.py                  # baseline'lar, 5 seed
 python masked_dqn.py --workers 8         # DQN ablation: 3 varyant x 5 seed
 python masked_dqn.py --variants word_features --timesteps 60000 --workers 5   # kelime özellikli kafa
 python plot_curves.py                    # results/learning_curves.png
+python watch_play.py                     # 3 test kelimesini tüm ajanlarla izle
+python watch_play.py --word kebab --agent expert   # tek kelime, tek ajan
+# DQN'i izlemek için önce: python masked_dqn.py --variants word_features --seeds 0 --save-models
 ```
 
 ## Tasarım notları
