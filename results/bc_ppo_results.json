@@ -1,0 +1,674 @@
+{
+  "args": {
+    "config": "config.json",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "bc_samples": 50000,
+    "bc_epochs": 30,
+    "explore_eps": 0.1,
+    "val_games": 200,
+    "eval_episodes": 200,
+    "timesteps": 150000,
+    "n_envs": 8,
+    "eval_freq": 10000,
+    "value_warmup": 500,
+    "out": "results",
+    "quick": false
+  },
+  "config": {
+    "step_reward": -1.0,
+    "win_reward": 10.0,
+    "lose_reward": -10.0,
+    "max_turns": 6,
+    "train_ratio": 0.8,
+    "words_path": "words.txt"
+  },
+  "per_seed": [
+    {
+      "EntropySolver": {
+        "mean_guesses": 2.945,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 7.055,
+        "n_episodes": 200
+      },
+      "Uzman (aday-kısıtlı)": {
+        "mean_guesses": 2.915,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 7.085,
+        "n_episodes": 200
+      },
+      "Yalnız BC": {
+        "mean_guesses": 2.925,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 7.075,
+        "n_episodes": 200,
+        "val_acc": 0.9776089564174331,
+        "val_acc_nontrivial": 0.9709618874773139,
+        "val_mean_guesses": 2.975
+      },
+      "Sıfırdan PPO": {
+        "mean_guesses": 3.37,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.63,
+        "n_episodes": 200
+      },
+      "BC+PPO": {
+        "mean_guesses": 3.035,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 6.965,
+        "n_episodes": 200
+      }
+    },
+    {
+      "EntropySolver": {
+        "mean_guesses": 3.005,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 6.995,
+        "n_episodes": 200
+      },
+      "Uzman (aday-kısıtlı)": {
+        "mean_guesses": 3.09,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.91,
+        "n_episodes": 200
+      },
+      "Yalnız BC": {
+        "mean_guesses": 3.12,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.88,
+        "n_episodes": 200,
+        "val_acc": 0.9767210505372065,
+        "val_acc_nontrivial": 0.9698142414860681,
+        "val_mean_guesses": 2.965
+      },
+      "Sıfırdan PPO": {
+        "mean_guesses": 3.455,
+        "solve_rate": 1.0,
+        "worst_case": 6,
+        "mean_reward": 6.545,
+        "n_episodes": 200
+      },
+      "BC+PPO": {
+        "mean_guesses": 3.175,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.825,
+        "n_episodes": 200
+      }
+    },
+    {
+      "EntropySolver": {
+        "mean_guesses": 2.995,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 7.005,
+        "n_episodes": 200
+      },
+      "Uzman (aday-kısıtlı)": {
+        "mean_guesses": 2.96,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 7.04,
+        "n_episodes": 200
+      },
+      "Yalnız BC": {
+        "mean_guesses": 2.96,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 7.04,
+        "n_episodes": 200,
+        "val_acc": 0.980877616747182,
+        "val_acc_nontrivial": 0.9749934193208739,
+        "val_mean_guesses": 2.97
+      },
+      "Sıfırdan PPO": {
+        "mean_guesses": 3.42,
+        "solve_rate": 1.0,
+        "worst_case": 6,
+        "mean_reward": 6.58,
+        "n_episodes": 200
+      },
+      "BC+PPO": {
+        "mean_guesses": 3.025,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.975,
+        "n_episodes": 200
+      }
+    },
+    {
+      "EntropySolver": {
+        "mean_guesses": 3.095,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 6.905,
+        "n_episodes": 200
+      },
+      "Uzman (aday-kısıtlı)": {
+        "mean_guesses": 3.03,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.97,
+        "n_episodes": 200
+      },
+      "Yalnız BC": {
+        "mean_guesses": 3.03,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.97,
+        "n_episodes": 200,
+        "val_acc": 0.97794265089232,
+        "val_acc_nontrivial": 0.9713467048710601,
+        "val_mean_guesses": 2.99
+      },
+      "Sıfırdan PPO": {
+        "mean_guesses": 3.32,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.68,
+        "n_episodes": 200
+      },
+      "BC+PPO": {
+        "mean_guesses": 3.125,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.875,
+        "n_episodes": 200
+      }
+    },
+    {
+      "EntropySolver": {
+        "mean_guesses": 3.025,
+        "solve_rate": 1.0,
+        "worst_case": 4,
+        "mean_reward": 6.975,
+        "n_episodes": 200
+      },
+      "Uzman (aday-kısıtlı)": {
+        "mean_guesses": 3.13,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.87,
+        "n_episodes": 200
+      },
+      "Yalnız BC": {
+        "mean_guesses": 3.135,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.865,
+        "n_episodes": 200,
+        "val_acc": 0.9794105773112636,
+        "val_acc_nontrivial": 0.9731366868580458,
+        "val_mean_guesses": 2.955
+      },
+      "Sıfırdan PPO": {
+        "mean_guesses": 3.3,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.7,
+        "n_episodes": 200
+      },
+      "BC+PPO": {
+        "mean_guesses": 3.15,
+        "solve_rate": 1.0,
+        "worst_case": 5,
+        "mean_reward": 6.85,
+        "n_episodes": 200
+      }
+    }
+  ],
+  "curves": {
+    "Sıfırdan PPO": {
+      "steps": [
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ]
+      ],
+      "guesses": [
+        [
+          3.55,
+          3.49,
+          3.425,
+          3.46,
+          3.25,
+          3.525,
+          3.4,
+          3.345,
+          3.3,
+          3.305,
+          3.365,
+          3.375,
+          3.325,
+          3.335,
+          3.37,
+          3.37,
+          3.37
+        ],
+        [
+          3.055,
+          3.54,
+          3.58,
+          3.625,
+          3.53,
+          3.485,
+          3.495,
+          3.45,
+          3.48,
+          3.48,
+          3.49,
+          3.495,
+          3.475,
+          3.49,
+          3.485,
+          3.495,
+          3.455
+        ],
+        [
+          3.4,
+          3.285,
+          3.525,
+          3.695,
+          3.53,
+          3.505,
+          3.545,
+          3.47,
+          3.54,
+          3.5,
+          3.495,
+          3.45,
+          3.43,
+          3.485,
+          3.445,
+          3.44,
+          3.42
+        ],
+        [
+          3.38,
+          3.49,
+          3.59,
+          3.49,
+          3.52,
+          3.61,
+          3.425,
+          3.525,
+          3.445,
+          3.4,
+          3.465,
+          3.465,
+          3.335,
+          3.355,
+          3.325,
+          3.285,
+          3.32
+        ],
+        [
+          3.365,
+          3.26,
+          3.39,
+          3.56,
+          3.395,
+          3.31,
+          3.34,
+          3.305,
+          3.285,
+          3.295,
+          3.295,
+          3.295,
+          3.31,
+          3.32,
+          3.31,
+          3.325,
+          3.3
+        ]
+      ]
+    },
+    "BC+PPO": {
+      "steps": [
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ],
+        [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000,
+          110000,
+          120000,
+          130000,
+          140000,
+          150000,
+          151552
+        ]
+      ],
+      "guesses": [
+        [
+          2.925,
+          2.925,
+          2.925,
+          2.925,
+          2.925,
+          2.925,
+          2.93,
+          2.93,
+          2.925,
+          2.935,
+          2.975,
+          2.98,
+          2.985,
+          3.01,
+          3.01,
+          3.01,
+          3.035
+        ],
+        [
+          3.12,
+          3.12,
+          3.12,
+          3.12,
+          3.12,
+          3.115,
+          3.115,
+          3.115,
+          3.12,
+          3.12,
+          3.12,
+          3.12,
+          3.15,
+          3.175,
+          3.175,
+          3.175,
+          3.175
+        ],
+        [
+          2.96,
+          2.96,
+          2.96,
+          2.96,
+          2.96,
+          2.95,
+          2.96,
+          2.96,
+          2.98,
+          2.99,
+          2.99,
+          3.01,
+          3.025,
+          3.015,
+          3.025,
+          3.025,
+          3.025
+        ],
+        [
+          3.03,
+          3.03,
+          3.03,
+          3.03,
+          3.03,
+          3.03,
+          3.06,
+          3.075,
+          3.075,
+          3.065,
+          3.065,
+          3.075,
+          3.11,
+          3.11,
+          3.12,
+          3.13,
+          3.125
+        ],
+        [
+          3.135,
+          3.135,
+          3.135,
+          3.135,
+          3.13,
+          3.13,
+          3.135,
+          3.135,
+          3.135,
+          3.135,
+          3.135,
+          3.135,
+          3.135,
+          3.15,
+          3.15,
+          3.15,
+          3.15
+        ]
+      ]
+    }
+  },
+  "summary": [
+    {
+      "method": "EntropySolver",
+      "n_seeds": 5,
+      "mean_guesses_mean": 3.0130000000000003,
+      "mean_guesses_std": 0.048744230427815866,
+      "solve_rate_mean": 1.0,
+      "solve_rate_std": 0.0,
+      "worst_case_max": 4
+    },
+    {
+      "method": "Uzman (aday-kısıtlı)",
+      "n_seeds": 5,
+      "mean_guesses_mean": 3.025,
+      "mean_guesses_std": 0.0794984276574071,
+      "solve_rate_mean": 1.0,
+      "solve_rate_std": 0.0,
+      "worst_case_max": 5
+    },
+    {
+      "method": "Yalnız BC",
+      "n_seeds": 5,
+      "mean_guesses_mean": 3.034,
+      "mean_guesses_std": 0.08363013810822031,
+      "solve_rate_mean": 1.0,
+      "solve_rate_std": 0.0,
+      "worst_case_max": 5
+    },
+    {
+      "method": "Sıfırdan PPO",
+      "n_seeds": 5,
+      "mean_guesses_mean": 3.373,
+      "mean_guesses_std": 0.05844655678480991,
+      "solve_rate_mean": 1.0,
+      "solve_rate_std": 0.0,
+      "worst_case_max": 6
+    },
+    {
+      "method": "BC+PPO",
+      "n_seeds": 5,
+      "mean_guesses_mean": 3.102,
+      "mean_guesses_std": 0.06095900261651261,
+      "solve_rate_mean": 1.0,
+      "solve_rate_std": 0.0,
+      "worst_case_max": 5
+    }
+  ]
+}

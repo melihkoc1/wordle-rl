@@ -1,0 +1,301 @@
+Kelime: 500  |  gizli kelime train/test: 400/100  |  seeds: [0, 1, 2, 3, 4]
+Ödüller: adım=-1.0, çözme=+10.0, kaybetme=-10.0
+
+##### SEED 0 #####
+  [Veri] 50000 örnek (16198 oyun) -> train 44998 / val 5002  (8.6s)
+    [BC] epoch   1  loss=0.6630  val_acc=0.967  val_acc(>1 aday)=0.957
+    [BC] epoch   5  loss=0.0601  val_acc=0.974  val_acc(>1 aday)=0.966
+    [BC] epoch  10  loss=0.0276  val_acc=0.976  val_acc(>1 aday)=0.969
+    [BC] epoch  15  loss=0.0126  val_acc=0.977  val_acc(>1 aday)=0.970
+    [BC] epoch  20  loss=0.0061  val_acc=0.977  val_acc(>1 aday)=0.970
+    [BC] epoch  25  loss=0.0031  val_acc=0.978  val_acc(>1 aday)=0.971
+    [BC] epoch  30  loss=0.0018  val_acc=0.977  val_acc(>1 aday)=0.970
+  [BC] doğrulama: uyum=0.978 (>1 aday: 0.971), ort.tahmin=2.975  |  test ort.tahmin: BC=2.925, uzman=2.915, EntropySolver=2.945
+    [Sıfırdan PPO] t=      0  ort.tahmin=3.550  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  10000  ort.tahmin=3.490  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  20000  ort.tahmin=3.425  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  30000  ort.tahmin=3.460  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  40000  ort.tahmin=3.250  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  50000  ort.tahmin=3.525  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  60000  ort.tahmin=3.400  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  70000  ort.tahmin=3.345  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  80000  ort.tahmin=3.300  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  90000  ort.tahmin=3.305  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 100000  ort.tahmin=3.365  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 110000  ort.tahmin=3.375  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 120000  ort.tahmin=3.325  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 130000  ort.tahmin=3.335  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 140000  ort.tahmin=3.370  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 150000  ort.tahmin=3.370  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 151552  ort.tahmin=3.370  çözme=100.0%  en kötü=5
+    [Aktarım] 6 aktör tensörü yüklendi (olasılıklar BC ile birebir aynı); sıfırdan başlayan değer tensörleri: 6
+    [Değer ısınması] 1532 durum, MSE=0.493
+    [BC+PPO] t=      0  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  10000  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  20000  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  30000  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  40000  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  50000  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  60000  ort.tahmin=2.930  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  70000  ort.tahmin=2.930  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  80000  ort.tahmin=2.925  çözme=100.0%  en kötü=4
+    [BC+PPO] t=  90000  ort.tahmin=2.935  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 100000  ort.tahmin=2.975  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 110000  ort.tahmin=2.980  çözme=100.0%  en kötü=4
+    [BC+PPO] t= 120000  ort.tahmin=2.985  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 130000  ort.tahmin=3.010  çözme=100.0%  en kötü=4
+    [BC+PPO] t= 140000  ort.tahmin=3.010  çözme=100.0%  en kötü=4
+    [BC+PPO] t= 150000  ort.tahmin=3.010  çözme=100.0%  en kötü=4
+    [BC+PPO] t= 151552  ort.tahmin=3.035  çözme=100.0%  en kötü=4
+
+=== Ek analiz: BC vs BC+PPO farklı seçimler ===
+Taranan tekil durum: 559, iki politikanın farklı kelime seçtiği: 9 (1.6%). İlk 9 örnek:
+[ 1] gizli=after (test, oynayan=BC+PPO)  tur=2  aday=14
+     geçmiş : raise:YY--Y
+     BC     : alter (H=2.95 bit)
+     BC+PPO : learn (H=2.41 bit)
+     Uzman  : alter (H=2.95 bit)
+[ 2] gizli=brand (test, oynayan=BC+PPO)  tur=2  aday=23
+     geçmiş : raise:YY---
+     BC     : grand (H=3.85 bit)
+     BC+PPO : brand (H=3.62 bit)  <- gizli kelime
+     Uzman  : grand (H=3.85 bit)
+[ 3] gizli=breed (test, oynayan=BC+PPO)  tur=2  aday=22
+     geçmiş : raise:Y---Y
+     BC     : outer (H=3.66 bit)
+     BC+PPO : tower (H=3.66 bit)
+     Uzman  : outer (H=3.66 bit)
+[ 4] gizli=buyer (test, oynayan=BC+PPO)  tur=3  aday=3
+     geçmiş : raise:Y---Y tower:---GG
+     BC     : buyer (H=1.58 bit)  <- gizli kelime
+     BC+PPO : never (H=0.92 bit)
+     Uzman  : buyer (H=1.58 bit)  <- gizli kelime
+[ 5] gizli=elite (test, oynayan=BC+PPO)  tur=3  aday=2
+     geçmiş : raise:--G-G twice:Y-G-G
+     BC     : elite (H=1.00 bit)  <- gizli kelime
+     BC+PPO : quite (H=1.00 bit)
+     Uzman  : elite (H=1.00 bit)  <- gizli kelime
+[ 6] gizli=fluid (test, oynayan=BC+PPO)  tur=3  aday=2
+     geçmiş : raise:--Y-- limit:Y--G-
+     BC     : fluid (H=1.00 bit)  <- gizli kelime
+     BC+PPO : pupil (H=1.00 bit)
+     Uzman  : fluid (H=1.00 bit)  <- gizli kelime
+[ 7] gizli=grape (test, oynayan=BC+PPO)  tur=3  aday=2
+     geçmiş : raise:YY--G grade:GGG-G
+     BC     : grape (H=1.00 bit)  <- gizli kelime
+     BC+PPO : grave (H=1.00 bit)
+     Uzman  : grape (H=1.00 bit)  <- gizli kelime
+[ 8] gizli=draft (train, oynayan=BC+PPO)  tur=3  aday=2
+     geçmiş : raise:YY--- brand:-GG-Y
+     BC     : draft (H=1.00 bit)  <- gizli kelime
+     BC+PPO : drama (H=1.00 bit)
+     Uzman  : draft (H=1.00 bit)  <- gizli kelime
+[ 9] gizli=draft (train, oynayan=BC)  tur=3  aday=2
+     geçmiş : raise:YY--- grand:-GG-Y
+     BC     : draft (H=1.00 bit)  <- gizli kelime
+     BC+PPO : drama (H=1.00 bit)
+     Uzman  : draft (H=1.00 bit)  <- gizli kelime
+  -> Ortalama bilgi kazancı: BC=1.89, BC+PPO=1.74 bit; BC+PPO 0/9 örnekte daha bilgilendirici. Gizli kelimeyi doğrudan bulma: BC 6, BC+PPO 1.
+  (Politikalar yalnızca 9 tekil durumda ayrıştı: ince ayar BC politikasını az değiştirdi. Daha çok fark için --timesteps artırılabilir.)
+
+##### SEED 1 #####
+  [Veri] 50000 örnek (16469 oyun) -> train 44974 / val 5026  (8.6s)
+    [BC] epoch   1  loss=0.6652  val_acc=0.964  val_acc(>1 aday)=0.953
+    [BC] epoch   5  loss=0.0617  val_acc=0.972  val_acc(>1 aday)=0.964
+    [BC] epoch  10  loss=0.0274  val_acc=0.975  val_acc(>1 aday)=0.968
+    [BC] epoch  15  loss=0.0117  val_acc=0.976  val_acc(>1 aday)=0.968
+    [BC] epoch  20  loss=0.0054  val_acc=0.976  val_acc(>1 aday)=0.969
+    [BC] epoch  25  loss=0.0029  val_acc=0.976  val_acc(>1 aday)=0.969
+    [BC] epoch  30  loss=0.0017  val_acc=0.977  val_acc(>1 aday)=0.970
+  [BC] doğrulama: uyum=0.977 (>1 aday: 0.970), ort.tahmin=2.965  |  test ort.tahmin: BC=3.120, uzman=3.090, EntropySolver=3.005
+    [Sıfırdan PPO] t=      0  ort.tahmin=3.055  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  10000  ort.tahmin=3.540  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  20000  ort.tahmin=3.580  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  30000  ort.tahmin=3.625  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  40000  ort.tahmin=3.530  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  50000  ort.tahmin=3.485  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  60000  ort.tahmin=3.495  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  70000  ort.tahmin=3.450  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  80000  ort.tahmin=3.480  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  90000  ort.tahmin=3.480  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 100000  ort.tahmin=3.490  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 110000  ort.tahmin=3.495  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 120000  ort.tahmin=3.475  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 130000  ort.tahmin=3.490  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 140000  ort.tahmin=3.485  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 150000  ort.tahmin=3.495  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 151552  ort.tahmin=3.455  çözme=100.0%  en kötü=6
+    [Aktarım] 6 aktör tensörü yüklendi (olasılıklar BC ile birebir aynı); sıfırdan başlayan değer tensörleri: 6
+    [Değer ısınması] 1492 durum, MSE=0.488
+    [BC+PPO] t=      0  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  10000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  20000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  30000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  40000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  50000  ort.tahmin=3.115  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  60000  ort.tahmin=3.115  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  70000  ort.tahmin=3.115  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  80000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  90000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 100000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 110000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 120000  ort.tahmin=3.150  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 130000  ort.tahmin=3.175  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 140000  ort.tahmin=3.175  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 150000  ort.tahmin=3.175  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 151552  ort.tahmin=3.175  çözme=100.0%  en kötü=5
+
+##### SEED 2 #####
+  [Veri] 50000 örnek (16366 oyun) -> train 45032 / val 4968  (7.9s)
+    [BC] epoch   1  loss=0.6742  val_acc=0.967  val_acc(>1 aday)=0.957
+    [BC] epoch   5  loss=0.0630  val_acc=0.975  val_acc(>1 aday)=0.967
+    [BC] epoch  10  loss=0.0286  val_acc=0.977  val_acc(>1 aday)=0.971
+    [BC] epoch  15  loss=0.0126  val_acc=0.979  val_acc(>1 aday)=0.972
+    [BC] epoch  20  loss=0.0060  val_acc=0.980  val_acc(>1 aday)=0.974
+    [BC] epoch  25  loss=0.0031  val_acc=0.981  val_acc(>1 aday)=0.975
+    [BC] epoch  30  loss=0.0018  val_acc=0.980  val_acc(>1 aday)=0.974
+  [BC] doğrulama: uyum=0.981 (>1 aday: 0.975), ort.tahmin=2.970  |  test ort.tahmin: BC=2.960, uzman=2.960, EntropySolver=2.995
+    [Sıfırdan PPO] t=      0  ort.tahmin=3.400  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  10000  ort.tahmin=3.285  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  20000  ort.tahmin=3.525  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  30000  ort.tahmin=3.695  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  40000  ort.tahmin=3.530  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  50000  ort.tahmin=3.505  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  60000  ort.tahmin=3.545  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  70000  ort.tahmin=3.470  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  80000  ort.tahmin=3.540  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  90000  ort.tahmin=3.500  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 100000  ort.tahmin=3.495  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 110000  ort.tahmin=3.450  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 120000  ort.tahmin=3.430  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 130000  ort.tahmin=3.485  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 140000  ort.tahmin=3.445  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 150000  ort.tahmin=3.440  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t= 151552  ort.tahmin=3.420  çözme=100.0%  en kötü=6
+    [Aktarım] 6 aktör tensörü yüklendi (olasılıklar BC ile birebir aynı); sıfırdan başlayan değer tensörleri: 6
+    [Değer ısınması] 1491 durum, MSE=0.516
+    [BC+PPO] t=      0  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  10000  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  20000  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  30000  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  40000  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  50000  ort.tahmin=2.950  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  60000  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  70000  ort.tahmin=2.960  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  80000  ort.tahmin=2.980  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  90000  ort.tahmin=2.990  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 100000  ort.tahmin=2.990  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 110000  ort.tahmin=3.010  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 120000  ort.tahmin=3.025  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 130000  ort.tahmin=3.015  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 140000  ort.tahmin=3.025  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 150000  ort.tahmin=3.025  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 151552  ort.tahmin=3.025  çözme=100.0%  en kötü=5
+
+##### SEED 3 #####
+  [Veri] 50000 örnek (16418 oyun) -> train 45013 / val 4987  (8.1s)
+    [BC] epoch   1  loss=0.6756  val_acc=0.968  val_acc(>1 aday)=0.958
+    [BC] epoch   5  loss=0.0673  val_acc=0.974  val_acc(>1 aday)=0.966
+    [BC] epoch  10  loss=0.0326  val_acc=0.977  val_acc(>1 aday)=0.970
+    [BC] epoch  15  loss=0.0147  val_acc=0.978  val_acc(>1 aday)=0.971
+    [BC] epoch  20  loss=0.0069  val_acc=0.977  val_acc(>1 aday)=0.971
+    [BC] epoch  25  loss=0.0035  val_acc=0.978  val_acc(>1 aday)=0.971
+    [BC] epoch  30  loss=0.0021  val_acc=0.978  val_acc(>1 aday)=0.971
+  [BC] doğrulama: uyum=0.978 (>1 aday: 0.971), ort.tahmin=2.990  |  test ort.tahmin: BC=3.030, uzman=3.030, EntropySolver=3.095
+    [Sıfırdan PPO] t=      0  ort.tahmin=3.380  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  10000  ort.tahmin=3.490  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  20000  ort.tahmin=3.590  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  30000  ort.tahmin=3.490  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  40000  ort.tahmin=3.520  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  50000  ort.tahmin=3.610  çözme=98.0%  en kötü=7
+    [Sıfırdan PPO] t=  60000  ort.tahmin=3.425  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  70000  ort.tahmin=3.525  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  80000  ort.tahmin=3.445  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  90000  ort.tahmin=3.400  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 100000  ort.tahmin=3.465  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 110000  ort.tahmin=3.465  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 120000  ort.tahmin=3.335  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 130000  ort.tahmin=3.355  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 140000  ort.tahmin=3.325  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 150000  ort.tahmin=3.285  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 151552  ort.tahmin=3.320  çözme=100.0%  en kötü=5
+    [Aktarım] 6 aktör tensörü yüklendi (olasılıklar BC ile birebir aynı); sıfırdan başlayan değer tensörleri: 6
+    [Değer ısınması] 1516 durum, MSE=0.526
+    [BC+PPO] t=      0  ort.tahmin=3.030  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  10000  ort.tahmin=3.030  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  20000  ort.tahmin=3.030  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  30000  ort.tahmin=3.030  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  40000  ort.tahmin=3.030  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  50000  ort.tahmin=3.030  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  60000  ort.tahmin=3.060  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  70000  ort.tahmin=3.075  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  80000  ort.tahmin=3.075  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  90000  ort.tahmin=3.065  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 100000  ort.tahmin=3.065  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 110000  ort.tahmin=3.075  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 120000  ort.tahmin=3.110  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 130000  ort.tahmin=3.110  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 140000  ort.tahmin=3.120  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 150000  ort.tahmin=3.130  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 151552  ort.tahmin=3.125  çözme=100.0%  en kötü=5
+
+##### SEED 4 #####
+  [Veri] 50000 örnek (16511 oyun) -> train 45046 / val 4954  (8.8s)
+    [BC] epoch   1  loss=0.6637  val_acc=0.969  val_acc(>1 aday)=0.959
+    [BC] epoch   5  loss=0.0593  val_acc=0.977  val_acc(>1 aday)=0.969
+    [BC] epoch  10  loss=0.0276  val_acc=0.979  val_acc(>1 aday)=0.973
+    [BC] epoch  15  loss=0.0124  val_acc=0.978  val_acc(>1 aday)=0.972
+    [BC] epoch  20  loss=0.0058  val_acc=0.979  val_acc(>1 aday)=0.972
+    [BC] epoch  25  loss=0.0030  val_acc=0.978  val_acc(>1 aday)=0.972
+    [BC] epoch  30  loss=0.0017  val_acc=0.978  val_acc(>1 aday)=0.972
+  [BC] doğrulama: uyum=0.979 (>1 aday: 0.973), ort.tahmin=2.955  |  test ort.tahmin: BC=3.135, uzman=3.130, EntropySolver=3.025
+    [Sıfırdan PPO] t=      0  ort.tahmin=3.365  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  10000  ort.tahmin=3.260  çözme=100.0%  en kötü=6
+    [Sıfırdan PPO] t=  20000  ort.tahmin=3.390  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  30000  ort.tahmin=3.560  çözme=99.5%  en kötü=7
+    [Sıfırdan PPO] t=  40000  ort.tahmin=3.395  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  50000  ort.tahmin=3.310  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  60000  ort.tahmin=3.340  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  70000  ort.tahmin=3.305  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  80000  ort.tahmin=3.285  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t=  90000  ort.tahmin=3.295  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 100000  ort.tahmin=3.295  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 110000  ort.tahmin=3.295  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 120000  ort.tahmin=3.310  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 130000  ort.tahmin=3.320  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 140000  ort.tahmin=3.310  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 150000  ort.tahmin=3.325  çözme=100.0%  en kötü=5
+    [Sıfırdan PPO] t= 151552  ort.tahmin=3.300  çözme=100.0%  en kötü=5
+    [Aktarım] 6 aktör tensörü yüklendi (olasılıklar BC ile birebir aynı); sıfırdan başlayan değer tensörleri: 6
+    [Değer ısınması] 1490 durum, MSE=0.552
+    [BC+PPO] t=      0  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  10000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  20000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  30000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  40000  ort.tahmin=3.130  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  50000  ort.tahmin=3.130  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  60000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  70000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  80000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t=  90000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 100000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 110000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 120000  ort.tahmin=3.135  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 130000  ort.tahmin=3.150  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 140000  ort.tahmin=3.150  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 150000  ort.tahmin=3.150  çözme=100.0%  en kötü=5
+    [BC+PPO] t= 151552  ort.tahmin=3.150  çözme=100.0%  en kötü=5
+
+=== Test kümesi sonuçları (5 seed, ortalama ± std) ===
+Yöntem                     Ort. tahmin      6 tahminde çözme  En kötü
+---------------------------------------------------------------------
+EntropySolver            3.013 ± 0.049        100.0% ± 0.0        4
+Uzman (aday-kısıtlı)     3.025 ± 0.079        100.0% ± 0.0        5
+Yalnız BC                3.034 ± 0.084        100.0% ± 0.0        5
+Sıfırdan PPO             3.373 ± 0.058        100.0% ± 0.0        6
+BC+PPO                   3.102 ± 0.061        100.0% ± 0.0        5
+BC doğrulama uyumu (uzmanla aynı aksiyon): 0.979 ± 0.001  (>1 aday olan durumlarda: 0.972 ± 0.002)
+(Çözülemeyen oyunlar ortalamada max_turns + 1 = 7 tahmin sayılır.)
+
+Kaydedildi: results\bc_ppo_comparison.png, results\bc_ppo_summary.csv, results\bc_ppo_per_seed.csv, results\bc_ppo_results.json
+Toplam süre: 23.4 dk

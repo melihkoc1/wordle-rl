@@ -1,0 +1,6 @@
+method,n_seeds,mean_guesses_mean,mean_guesses_std,solve_rate_mean,solve_rate_std,worst_case_max
+EntropySolver,5,3.0130000000000003,0.048744230427815866,1.0,0.0,4
+Uzman (aday-kısıtlı),5,3.025,0.0794984276574071,1.0,0.0,5
+Yalnız BC,5,3.034,0.08363013810822031,1.0,0.0,5
+Sıfırdan PPO,5,3.373,0.05844655678480991,1.0,0.0,6
+BC+PPO,5,3.102,0.06095900261651261,1.0,0.0,5
