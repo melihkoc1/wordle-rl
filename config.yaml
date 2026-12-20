@@ -1,0 +1,34 @@
+# --- Ortam ---------------------------------------------------------------
+words_path: null            # null => gömülü liste; ya da satır başına bir kelime içeren dosya
+max_turns: 6
+win_reward: 10.0
+step_penalty: -1.0
+invalid_action_penalty: 5.0 # YALNIZCA maskesiz ablation: geçersiz (adaylarla tutarsız) kelime seçilirse ceza
+test_fraction: 0.2          # cevapların bu kadarı eğitimde HİÇ görülmez (EvalCallback test kümesi)
+split_seed: 12345
+
+# --- Eğitim --------------------------------------------------------------
+seeds: [0, 1, 2, 3, 4]
+n_envs: 8                   # paralel (DummyVecEnv) ortam sayısı
+net_arch: [256, 256]        # MlpPolicy: actor ve critic için 2 gizli katman
+ppo:
+  learning_rate: 3.0e-4
+  n_steps: 256              # ortam başına; güncelleme başına toplam = n_steps * n_envs
+  batch_size: 256
+  gamma: 0.99
+  ent_coef: 0.01
+  total_timesteps: 500000
+
+# --- Değerlendirme (EvalCallback) ---------------------------------------
+eval:
+  freq: 10000               # toplam timestep cinsinden
+  n_episodes: 100
+  seed: 10000
+
+# --- Ablation ------------------------------------------------------------
+ablation:
+  ent_coefs: [0.0, 0.01, 0.05]
+
+# --- Çıktı ---------------------------------------------------------------
+runs_dir: runs
+results_dir: results
