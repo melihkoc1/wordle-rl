@@ -1,0 +1,7 @@
+numpy>=1.24
+gymnasium>=0.29
+torch>=2.1
+stable-baselines3>=2.2
+sb3-contrib>=2.2
+matplotlib>=3.7
+pytest>=7.4

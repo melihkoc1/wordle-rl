@@ -1,0 +1,17 @@
+algo,variant,seed,timesteps,episodes,train_reward_mean,eval_mean_reward,eval_mean_guesses,eval_solve_rate,eval_worst_guesses,epsilon,wall_time
+MaskedDQN,no_dueling,0,0,0,,6.8,3.2,1.0,6,1.0,0.18
+MaskedDQN,no_dueling,0,2000,580,6.48,6.45,3.55,1.0,5,0.8733,9.46
+MaskedDQN,no_dueling,0,4000,1169,6.61,6.28,3.53,0.99,7,0.7467,28.0
+MaskedDQN,no_dueling,0,6000,1758,6.62,6.44,3.56,1.0,6,0.62,43.47
+MaskedDQN,no_dueling,0,8000,2350,6.56,6.13,3.68,0.99,7,0.4933,58.57
+MaskedDQN,no_dueling,0,10000,2946,6.66,5.61,3.82,0.97,7,0.3667,73.81
+MaskedDQN,no_dueling,0,12000,3548,6.62,6.31,3.5,0.99,7,0.24,89.18
+MaskedDQN,no_dueling,0,14000,4150,6.35,6.55,3.45,1.0,6,0.1133,104.26
+MaskedDQN,no_dueling,0,16000,4742,6.29,6.56,3.44,1.0,5,0.05,119.48
+MaskedDQN,no_dueling,0,18000,5345,6.72,6.42,3.58,1.0,5,0.05,134.45
+MaskedDQN,no_dueling,0,20000,5942,6.6,6.42,3.58,1.0,6,0.05,149.46
+MaskedDQN,no_dueling,0,22000,6554,6.74,6.29,3.71,1.0,6,0.05,164.54
+MaskedDQN,no_dueling,0,24000,7160,6.78,6.46,3.54,1.0,6,0.05,179.74
+MaskedDQN,no_dueling,0,26000,7774,6.72,6.73,3.27,1.0,5,0.05,195.26
+MaskedDQN,no_dueling,0,28000,8385,6.68,6.31,3.69,1.0,6,0.05,210.49
+MaskedDQN,no_dueling,0,30000,8994,6.72,6.27,3.73,1.0,6,0.05,224.69
