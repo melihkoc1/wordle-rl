@@ -20,6 +20,7 @@ Yapay Zeka Uzman Sistemler dersi projesi. Python 3.10+, Gymnasium, NumPy, PyTorc
 | `run_baselines.py` | Baseline'ları 5 seed'de değerlendirir → `results/baselines.csv` |
 | `masked_dqn.py` | ReplayBuffer, QNetwork (dueling), MaskedDQNAgent (double), eğitim + ablation |
 | `plot_curves.py` | Ortak formattaki eğri CSV'lerini (DQN + PPO) tek grafiğe çizer |
+| `plot_report.py` | Rapor grafikleri: 5 baseline + DQN (`results/figures/`, veri: `results/game_log.csv`) |
 | `watch_play.py` | Ajanların oyununu terminalde adım adım, renkli karelerle izleme |
 | `tests/test_feedback.py` | 12 tekrarlı harf durumu + matris/ortam testleri |
 
@@ -38,6 +39,7 @@ python run_baselines.py                  # baseline'lar, 5 seed
 python masked_dqn.py --workers 8         # DQN ablation: 3 varyant x 5 seed
 python masked_dqn.py --variants word_features --timesteps 60000 --workers 5   # kelime özellikli kafa
 python plot_curves.py                    # results/learning_curves.png
+python plot_report.py                    # rapor grafikleri (kayıtlı oyun günlüğünden)
 python watch_play.py                     # 3 test kelimesini tüm ajanlarla izle
 python watch_play.py --word kebab --agent expert   # tek kelime, tek ajan
 # DQN'i izlemek için önce: python masked_dqn.py --variants word_features --seeds 0 --save-models
@@ -93,21 +95,45 @@ MaskedDQN-word_features    3.474 ± 0.094    0.998 ± 0.004        7
 Sadece bir varyantı yeniden çalıştırmak diğerlerinin sonuçlarını silmez:
 `results/dqn_final.csv` ve `results/dqn_learning_curves.csv` tüm çalıştırmaları birleştirir.
 
-**Yorum — indeks kafası ezber yapıyor:** Aksiyon = kelime indeksi olduğu için her kelimenin Q
-değeri ayrı öğrenilir. Ağ, eğitimde gizli kelime olarak gördüğü 400 kelimeyi tercih etmeyi öğrenir;
-test kümesindeki 100 kelime eğitimde hiç +10 almadığı için düşük değerlenir. Sonuç: test
-performansı eğitimle *kötüleşir* (adım 0'da ≈3.35 → 30k'da ≈3.6). Seed 0: eğitim 3.53, test 3.76
-(rastgele: 3.47 / 3.34). Double ve Dueling'i kapatmak bu tabloyu seed gürültüsünün ötesinde değiştirmez.
+**Yorum — DQN eğitim kelimelerini ezberliyor.** Ağ, eğitimde gizli kelime olarak gördüğü 400 kelimeyi
+tercih etmeyi öğrenir; test kümesindeki 100 kelime eğitimde hiç +10 almadığı için düşük değerlenir.
+5 seed ortalaması (ortalama tahmin):
+
+| | Eğitim kelimeleri | Test kelimeleri |
+|---|---|---|
+| RandomConsistent | 3.44 | 3.36 |
+| DQN, indeks kafası (30k adım) | 3.23 ± 0.07 | 3.46 ± 0.08 |
+| DQN, kelime özellikli kafa (60k adım) | 3.10 ± 0.08 | 3.47 ± 0.09 |
+
+Her iki DQN de eğitim kelimelerinde rastgeleyi geçer, test kelimelerinde geçemez.
+
+**Başlangıç ağırlıklarına duyarlılık:** Tablodaki indeks kafası, yukarıdaki `MaskedDQN-full` ile aynı ayarların
+farklı başlangıç ağırlıklarıyla ikinci bir çalıştırmasıdır. Aynı 5 seed'de test sonucu 3.60 yerine 3.46 çıktı.
+Yani ~0.15 tahminlik farklar başlangıç gürültüsü kadardır: ablation varyantları (3.54–3.60) arasında ve
+indeks / kelime özellikli kafa arasında test kümesinde **anlamlı bir fark gösterilememiştir**.
 
 **Kelime özellikli kafa (`action_head="word_features"`):** Q(s,a) = V(s) + <φ(s), ψ(a)> − ortalama;
-ψ(a), kelimenin harf özelliklerinden (5×26 pozisyonel one-hot + 26 harf varlığı) bir MLP ile
-hesaplanır. Böylece test kelimeleri, benzer harfli eğitim kelimelerinden öğrenilen değeri paylaşır.
-Seed 0'da (60k adım) eğitim 3.08, test 3.31 (indeks kafası: 3.53 / 3.76). Yani iki küme de
-iyileşir ve eğitimde rastgeleyi (3.47) açıkça geçer; ama eğitim/test açığı (~0.23) aynı kalır —
-pozisyonel one-hot'lar kısmi ezbere hâlâ izin veriyor. 5 seed ortalamasında test 3.47: indeks kafasından (3.60) iyi, ancak RandomConsistent'e (3.36)
-hâlâ ulaşamıyor. lr=1e-4, seed 0 üzerinde denenen 6 ayar (adım sayısı, lr, batch, epsilon, gamma,
-gömme boyutu) arasından seçildi; seçim seed 0'a göre yapıldığı için o seed'in sonucu iyimserdir.
+ψ(a), kelimenin harf özelliklerinden (5×26 pozisyonel one-hot + 26 harf varlığı) bir MLP ile hesaplanır.
+Test kelimelerine genellemesi beklenirdi, ancak yalnızca eğitim sonucunu iyileştirdi (daha uzun eğitim de
+buna katkı yapmış olabilir). lr=1e-4, seed 0 üzerinde denenen 6 ayar arasından seçildi; o seed'in sonucu iyimserdir.
 
 Kalan sınır gözlemdedir: 80 boyutlu gözlem kalan adayların *dağılımını* içermez, bu yüzden ajan
 LetterFrequency/EntropySolver'ın kullandığı bilgiye erişemez; öğrenebildiği şey genel harf
 öncelikleriyle sınırlıdır.
+
+## Rapor grafikleri
+
+`python plot_report.py` dört grafiği `results/game_log.csv` günlüğünden çizer (6 ajan x 5 seed x 100 test
+kelimesi = 3000 oyun). DQN olarak `word_features` varyantı kullanılır.
+
+![Ortalama tahmin](results/figures/mean_guesses.png)
+![Tahmin dağılımı](results/figures/guess_distribution.png)
+![Aday daralması](results/figures/candidate_narrowing.png)
+![Örnek oyun](results/figures/boards.png)
+
+Günlüğü yeniden üretmek için önce modeller eğitilir (`results/models/` git'e eklenmez):
+
+```bash
+python masked_dqn.py --variants word_features --timesteps 60000 --workers 5 --save-models
+python plot_report.py --replay
+```

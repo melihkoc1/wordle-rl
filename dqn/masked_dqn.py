@@ -151,6 +151,10 @@ class QNetwork(nn.Module):
 
         if action_features is None:
             self.word_feats = None
+            # Katman oluşturma sırası başlangıç ağırlıklarını (dolayısıyla seed'li
+            # sonuçları) belirler; results/ altındaki ablation bu sırayla üretildi.
+            if dueling:
+                self.value_head = nn.Linear(in_dim, 1)
             self.action_head = nn.Linear(in_dim, n_actions)
         else:
             # Kelime özellikleri sabit bir buffer (state_dict ile kaydedilir, eğitilmez)
@@ -159,8 +163,8 @@ class QNetwork(nn.Module):
             self.word_tower = nn.Sequential(
                 nn.Linear(action_features.shape[1], 128), nn.ReLU(), nn.Linear(128, embed_dim)
             )
-        if dueling:
-            self.value_head = nn.Linear(in_dim, 1)
+            if dueling:
+                self.value_head = nn.Linear(in_dim, 1)
 
     def action_scores(self, z: torch.Tensor) -> torch.Tensor:
         """Her aksiyon için skor (dueling'de avantaj, değilse doğrudan Q): (B, A)."""
