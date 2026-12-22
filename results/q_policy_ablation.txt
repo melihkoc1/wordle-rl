@@ -1,0 +1,25 @@
+=== Q-LEARNING META-KONTROLCÜ POLİTİKASI ===
+
+1 aday, 0 yeşil -> EntropySolver
+1 aday, 1 yeşil -> RandomConsistent
+1 aday, 2 yeşil -> EntropySolver
+1 aday, 3 yeşil -> EntropySolver
+1 aday, 4 yeşil -> Minimax
+16-50 aday, 0 yeşil -> Minimax
+16-50 aday, 1 yeşil -> EntropySolver
+2 aday, 0 yeşil -> EntropySolver
+2 aday, 1 yeşil -> LetterFrequency
+2 aday, 2 yeşil -> Minimax
+2 aday, 3 yeşil -> LetterFrequency
+2 aday, 4 yeşil -> EntropySolver
+200+ aday, 0 yeşil -> Minimax
+3-5 aday, 0 yeşil -> LetterFrequency
+3-5 aday, 1 yeşil -> EntropySolver
+3-5 aday, 2 yeşil -> EntropySolver
+3-5 aday, 3 yeşil -> RandomConsistent
+3-5 aday, 4 yeşil -> LetterFrequency
+51-200 aday, 0 yeşil -> LetterFrequency
+6-15 aday, 0 yeşil -> LetterFrequency
+6-15 aday, 1 yeşil -> EntropySolver
+6-15 aday, 2 yeşil -> EntropySolver
+6-15 aday, 3 yeşil -> LetterFrequency

@@ -1,0 +1,7 @@
+agent,mean_guesses,std_guesses,solve_rate,worst_case
+EntropySolver,3.022,0.0458,1.0,4
+Minimax,2.946,0.045,1.0,4
+LetterFrequency,3.016,0.0781,1.0,5
+RandomConsistent,3.444,0.0709,0.996,7
+MetaController (Full),2.974,0.0816,1.0,4
+MetaController (No-Turn Ablation),2.974,0.0575,1.0,5
