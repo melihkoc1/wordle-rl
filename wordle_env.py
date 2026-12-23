@@ -40,11 +40,12 @@ import numpy as np
 from gymnasium import spaces
 from gymnasium.utils import seeding
 
-WORD_LEN = 5
-N_LETTERS = 26
-N_PATTERNS = 3 ** WORD_LEN          # 243 olası geri bildirim kalıbı
-ALL_GREEN = N_PATTERNS - 1          # 242 -> "22222" = çözüm
-_WORD_RE = re.compile(r"[a-z]{5}")
+# Ortam sabitleri
+WORD_LEN = 5                        # Wordle kelime uzunluğu
+N_LETTERS = 26                      # İngilizce alfabe harf sayısı (a-z)
+N_PATTERNS = 3 ** WORD_LEN          # 3^5 = 243 olası geri bildirim kalıbı
+ALL_GREEN = N_PATTERNS - 1          # 242 -> (2, 2, 2, 2, 2) = tam eşleşme (çözüm)
+_WORD_RE = re.compile(r"[a-z]{5}")  # Geçerli kelime formatı doğrulaması
 
 
 # --------------------------------------------------------------------------- #
@@ -53,15 +54,16 @@ _WORD_RE = re.compile(r"[a-z]{5}")
 @dataclass(frozen=True)
 class EnvConfig:
     """Ortam parametreleri. JSON dosyasından okunabilir (EnvConfig.from_json)."""
-    step_reward: float = -1.0
-    win_reward: float = 10.0
-    lose_reward: float = -10.0
-    max_turns: int = 6
-    train_ratio: float = 0.8
-    words_path: str = "words.txt"
+    step_reward: float = -1.0       # Her tahmin adımında verilen ceza
+    win_reward: float = 10.0        # Kelime doğru bulunduğunda eklenen ödül
+    lose_reward: float = -10.0      # max_turns sonunda bulunamadığında eklenen ceza
+    max_turns: int = 6              # Maksimum tahmin hakkı
+    train_ratio: float = 0.8        # Eğitim kümesi oranı (%80 eğitim / %20 test)
+    words_path: str = "words.txt"   # Kelime listesi dosya yolu
 
     @classmethod
     def from_json(cls, path: str | Path) -> "EnvConfig":
+        """Belirtilen JSON dosyasından EnvConfig nesnesi oluşturur."""
         with open(path, encoding="utf-8") as f:
             return cls(**json.load(f))
 
@@ -83,12 +85,12 @@ def clean_words(raw: Sequence[str]) -> list[str]:
 
 
 def load_words(path: str | Path) -> list[str]:
-    """words.txt dosyasını okur (satır başına bir kelime)."""
+    """words.txt dosyasını okur ve temizlenmiş kelime listesi döndürür."""
     return clean_words(Path(path).read_text(encoding="utf-8").split())
 
 
 def split_indices(n_words: int, train_ratio: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """Kelime indekslerini seed'e bağlı olarak eğitim / test kümesine böler (%80 / %20)."""
+    """Kelime indekslerini seed'e bağlı olarak ayrık eğitim / test kümelerine böler."""
     perm = np.random.default_rng(seed).permutation(n_words)
     n_train = int(round(n_words * train_ratio))
     return np.sort(perm[:n_train]), np.sort(perm[n_train:])
@@ -109,11 +111,15 @@ def feedback(guess: str, secret: str) -> tuple[int, ...]:
         raise ValueError("guess ve secret 5 harfli olmalı")
     result = [0] * WORD_LEN
     remaining: Counter[str] = Counter()
+
+    # 1. geçiş: Tam eşleşmeleri (yeşil = 2) işaretle, kalan gizli harfleri say
     for i, (g, s) in enumerate(zip(guess, secret)):
         if g == s:
             result[i] = 2
         else:
             remaining[s] += 1
+
+    # 2. geçiş: Kalan harflerden yanlış konumda eşleşenleri (sarı = 1) işaretle
     for i, g in enumerate(guess):
         if result[i] == 0 and remaining[g] > 0:
             result[i] = 1
@@ -122,12 +128,12 @@ def feedback(guess: str, secret: str) -> tuple[int, ...]:
 
 
 def encode_feedback(pattern: Sequence[int]) -> int:
-    """(0/1/2)x5 kalıbını 0..242 arası tek sayıya çevirir."""
+    """(0/1/2)x5 kalıbını üçlü tabanda 0..242 arası tek sayıya çevirir."""
     return sum(int(p) * 3 ** i for i, p in enumerate(pattern))
 
 
 def decode_feedback(code: int) -> tuple[int, ...]:
-    """encode_feedback'in tersi."""
+    """encode_feedback'in tersi: 0..242 tamsayısını 5'li (0/1/2) tuple'a çevirir."""
     return tuple((int(code) // 3 ** i) % 3 for i in range(WORD_LEN))
 
 
@@ -144,21 +150,25 @@ def build_feedback_matrix(words: Sequence[str], chunk: int = 128) -> np.ndarray:
     """
     arr = words_to_array(words)                                   # (N, 5)
     n = len(arr)
-    onehot = (arr[:, :, None] == np.arange(N_LETTERS)).astype(np.int8)  # (N, 5, 26) gizli kelimeler
+    # Gizli kelimelerin one-hot temsili: (N, 5, 26)
+    onehot = (arr[:, :, None] == np.arange(N_LETTERS)).astype(np.int8)
     matrix = np.zeros((n, n), dtype=np.uint8)
     si = np.arange(n)[None, :]
 
     for start in range(0, n, chunk):
-        g = arr[start:start + chunk]                              # (c, 5)
+        g = arr[start:start + chunk]                              # (c, 5) tahmin bloğu
         c = len(g)
-        green = g[:, None, :] == arr[None, :, :]                  # (c, N, 5)
+        # Doğrudan eşleşen (yeşil) konumlar: (c, N, 5)
+        green = g[:, None, :] == arr[None, :, :]
         # Yeşil olmayan gizli harflerin sayısı: counts[g, s, harf]
         counts = np.einsum("sjl,gsj->gsl", onehot, (~green).astype(np.int8)).astype(np.int8)
         gi = np.arange(c)[:, None]
         codes = np.zeros((c, n), dtype=np.uint16)
-        for i in range(WORD_LEN):                                 # soldan sağa sarı atama
+
+        # Soldan sağa sarı ataması ve sayaç düşürme
+        for i in range(WORD_LEN):
             li = g[:, i][:, None].astype(np.int64)
-            avail = counts[gi, si, li]                            # (c, N)
+            avail = counts[gi, si, li]                            # (c, N) kalan uygun harf sayısı
             yellow = (~green[:, :, i]) & (avail > 0)
             counts[gi, si, li] = avail - yellow                   # tüketilen harfi düş
             codes += (green[:, :, i].astype(np.uint16) * 2 + yellow) * (3 ** i)
@@ -209,22 +219,25 @@ class WordleEnv(gym.Env):
         self.split = split
         self.render_mode = render_mode
 
+        # Kelime listesi ve yardımcı yapılar
         self._words: list[str] = clean_words(words) if words is not None else load_words(self.config.words_path)
         self._n = len(self._words)
         self._word_arr = words_to_array(self._words)
         self._index = {w: i for i, w in enumerate(self._words)}
-        self._F = _cached_matrix(tuple(self._words))              # (N, N) uint8
-        self._log_n = max(math.log(self._n), 1e-9)
+        self._F = _cached_matrix(tuple(self._words))              # (N, N) uint8 önbellekli matris
+        self._log_n = max(math.log(self._n), 1e-9)                # Log-normalizasyon sabiti
 
+        # Eğitim / test ayrımı
         train_idx, test_idx = split_indices(self._n, self.config.train_ratio, seed)
         self.train_indices, self.test_indices = train_idx, test_idx
         self._pool = {"train": train_idx, "test": test_idx, "all": np.arange(self._n)}[split]
 
+        # Gymnasium aksiyon ve gözlem uzayları
         self.action_space = spaces.Discrete(self._n)
         self.observation_space = spaces.Box(0.0, 1.0, shape=(N_LETTERS * 3 + 2,), dtype=np.float32)
         self._np_random, _ = seeding.np_random(seed)              # reset(seed=None) için tekrarlanabilirlik
 
-        # Episode durumu
+        # Episode durumu değişkenleri
         self._secret = -1
         self._turn = 0
         self._done = True
@@ -237,19 +250,22 @@ class WordleEnv(gym.Env):
     # ------------------------- Genel erişimciler ------------------------- #
     @property
     def words(self) -> list[str]:
+        """Ortamda kullanılan sıralı kelime listesi."""
         return self._words
 
     @property
     def n_words(self) -> int:
+        """Toplam kelime sayısı (N)."""
         return self._n
 
     @property
     def word_array(self) -> np.ndarray:
-        """(N, 5) harf indeksleri."""
+        """(N, 5) harf indeksleri dizisi."""
         return self._word_arr
 
     @property
     def word_to_index(self) -> dict[str, int]:
+        """Kelimeden indekse eşleme sözlüğü."""
         return self._index
 
     @property
@@ -264,15 +280,17 @@ class WordleEnv(gym.Env):
 
     @property
     def candidate_indices(self) -> np.ndarray:
-        """İpuçlarıyla tutarlı kelime indeksleri."""
+        """Önceki ipuçlarıyla tutarlı kelime indeksleri."""
         return np.flatnonzero(self._cand)
 
     @property
     def n_candidates(self) -> int:
+        """Kalan tutarlı aday sayısı."""
         return int(self._cand.sum())
 
     @property
     def history(self) -> list[tuple[int, int]]:
+        """Bu episode'da yapılan (tahmin_indeksi, geri_bildirim_kodu) geçmişi."""
         return list(self._history)
 
     def action_masks(self) -> np.ndarray:
@@ -281,7 +299,7 @@ class WordleEnv(gym.Env):
 
     # ----------------------------- Gymnasium ----------------------------- #
     def reset(self, *, seed: int | None = None, options: dict | None = None):
-        """Yeni episode. options={'secret': kelime veya indeks} ile gizli kelime zorlanabilir (test amaçlı)."""
+        """Yeni episode başlatır. options={'secret': kelime veya indeks} ile gizli kelime zorlanabilir."""
         super().reset(seed=seed)
         if options and "secret" in options:
             s = options["secret"]
@@ -289,6 +307,7 @@ class WordleEnv(gym.Env):
         else:
             self._secret = int(self.np_random.choice(self._pool))
 
+        # Episode durumunu sıfırla
         self._turn = 0
         self._done = False
         self._cand = np.ones(self._n, dtype=bool)
@@ -299,6 +318,7 @@ class WordleEnv(gym.Env):
         return self._obs(), {"n_candidates": self._n}
 
     def step(self, action: int):
+        """Bir tahmin adımı uygular; (obs, reward, terminated, truncated, info) döndürür."""
         if self._done:
             raise RuntimeError("Episode bitti; önce reset() çağırın.")
         action = int(action)
@@ -312,6 +332,7 @@ class WordleEnv(gym.Env):
         self._history.append((action, code))
         self._update_letter_state(action, code)
 
+        # Ödül ve bitiş koşulu hesabı
         solved = code == ALL_GREEN
         out_of_turns = self._turn >= self.config.max_turns
         reward = self.config.step_reward
@@ -332,6 +353,7 @@ class WordleEnv(gym.Env):
         return self._obs(), float(reward), self._done, False, info
 
     def render(self):
+        """Mevcut tahmin geçmişini ANSI emojileriyle (⬛/🟨/🟩) metin olarak döndürür."""
         if self.render_mode != "ansi":
             return None
         sym = {0: "⬛", 1: "🟨", 2: "🟩"}
@@ -351,6 +373,7 @@ class WordleEnv(gym.Env):
                 self._yellow[letter] = True
 
     def _obs(self) -> np.ndarray:
+        """Mevcut ortam durumundan 80 boyutlu float32 gözlem vektörünü üretir."""
         # "yok" = denenmiş ama hiç sarı/yeşil görülmemiş harf
         absent = self._guessed & ~self._green & ~self._yellow
         letters = np.stack([absent, self._yellow, self._green], axis=1).astype(np.float32)  # (26, 3)
@@ -410,8 +433,9 @@ class ModelAgent:
         self.model, self.deterministic, self.name = model, deterministic, name
 
     def act(self, obs, env) -> int:
+        """Modelden tahmin üretir; aksiyon maskesi destekleniyorsa otomatik geçirir."""
         try:
             action, _ = self.model.predict(obs, action_masks=env.action_masks(), deterministic=self.deterministic)
-        except TypeError:  # maskeyi desteklemeyen model
+        except TypeError:  # maskeyi desteklemeyen model (ör. standart PPO, DQN)
             action, _ = self.model.predict(obs, deterministic=self.deterministic)
         return int(action)

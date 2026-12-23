@@ -43,20 +43,22 @@ def partition_counts(env: WordleEnv, cand: np.ndarray) -> np.ndarray:
     """
     n = env.n_words
     codes = env.feedback_matrix[:, cand].astype(np.int64)
-    codes += N_PATTERNS * np.arange(n)[:, None]          # satır başına ayrı kovalar
+    # Her tahmin satırı için bincount'un ayrı aralıklara yazması adına satır ofseti eklenir
+    codes += N_PATTERNS * np.arange(n)[:, None]
     return np.bincount(codes.ravel(), minlength=n * N_PATTERNS).reshape(n, N_PATTERNS)
 
 
 def entropy_scores(counts: np.ndarray) -> np.ndarray:
-    """Her tahmin için kalıp dağılımının Shannon entropisi (bit)."""
+    """Her tahmin için kalıp dağılımının Shannon entropisi (bit): H = -sum(p * log2(p))."""
     p = counts / counts.sum(axis=1, keepdims=True)
     plogp = np.zeros_like(p)
-    mask = counts > 0
+    mask = counts > 0                               # log2(0) tanımsızlığını önle
     plogp[mask] = p[mask] * np.log2(p[mask])
     return -plogp.sum(axis=1)
 
 
 def _is_candidate(env: WordleEnv) -> np.ndarray:
+    """Hâlâ tutarlı aday olan kelimeler için True/False maskesi döndürür."""
     return env.action_masks()
 
 
@@ -64,14 +66,15 @@ def _is_candidate(env: WordleEnv) -> np.ndarray:
 # Ajan tabanı
 # --------------------------------------------------------------------------- #
 class Agent(ABC):
-    """Ortak arayüz: act(obs, env) -> kelime indeksi."""
+    """Tüm Wordle ajanları için ortak soyut arayüz: act(obs, env) -> kelime indeksi."""
     name = "agent"
 
     def reset(self) -> None:
-        """Episode başında çağrılır (durumlu ajanlar için)."""
+        """Episode başında çağrılır (durumlu ajanlar için isteğe bağlı kanca)."""
 
     @abstractmethod
     def act(self, obs, env: WordleEnv) -> int:
+        """Gözlem ve ortam bilgisini kullanarak bir sonraki tahminin indeksini döndürür."""
         ...
 
 
@@ -99,7 +102,7 @@ class LetterFrequency(Agent):
             return int(cand[0])
         presence = letter_presence(env)[cand].astype(np.int64)    # (k, 26)
         freq = presence.sum(axis=0)                               # harf -> kaç adayda geçiyor
-        scores = presence @ freq                                  # aday skoru
+        scores = presence @ freq                                  # her adayın toplam frekans skoru
         return int(cand[np.argmax(scores)])
 
 
@@ -119,6 +122,7 @@ class EntropySolver(Agent):
         cand = env.candidate_indices
         if len(cand) == 1:
             return int(cand[0])
+        # İlk turda sabit açılış kelimesi tanımlıysa doğrudan onu kullan (hız ve standart karşılaştırma)
         if env.turn == 0 and self.opening is not None:
             idx = env.word_to_index.get(self.opening)
             if idx is not None:
@@ -127,7 +131,7 @@ class EntropySolver(Agent):
                 warnings.warn(f"Açılış kelimesi '{self.opening}' listede yok; entropiyle hesaplanacak.")
                 self._warned = True
         h = np.round(entropy_scores(partition_counts(env, cand)), 9)
-        score = h + 1e-7 * _is_candidate(env)                     # eşitlikte aday tercih
+        score = h + 1e-7 * _is_candidate(env)                     # eşitlikte aday tercih et
         return int(np.argmax(score))
 
 
@@ -143,10 +147,10 @@ class Minimax(Agent):
         if len(cand) == 1:
             return int(cand[0])
         counts = partition_counts(env, cand)
-        worst = counts.max(axis=1)
-        not_cand = (~_is_candidate(env)).astype(np.int8)
+        worst = counts.max(axis=1)                                # en kötü durumda kalacak aday sayısı
+        not_cand = (~_is_candidate(env)).astype(np.int8)          # aday olanlara öncelik (0 < 1)
         expected = np.round((counts.astype(np.float64) ** 2).sum(axis=1) / len(cand), 9)
-        order = np.lexsort((expected, not_cand, worst))           # son anahtar birincil
+        order = np.lexsort((expected, not_cand, worst))           # son anahtar birincil kriter
         return int(order[0])
 
 
@@ -166,22 +170,22 @@ class RuleBasedExpert(Agent):
     def act(self, obs, env: WordleEnv) -> int:
         cand = env.candidate_indices
         presence = letter_presence(env)
-        # Kural 1
+        # Kural 1: Sabit açılış kelimesi
         if env.turn == 0:
             idx = env.word_to_index.get(self.opening) if self.opening else None
             if idx is not None:
                 return idx
             return int(np.argmax(presence.astype(np.int64) @ presence.sum(axis=0)))  # yedek: sözlük frekansı
-        # Kural 2
+        # Kural 2: 1 veya 2 aday kaldıysa doğrudan tahmin et
         if len(cand) <= 2:
             return int(cand[0])
-        # Kural 3
+        # Kural 3: Yalnızca belirsiz harfleri ağırlıklandırarak en bilgilendirici kelimeyi seç
         freq = presence[cand].sum(axis=0)
-        weights = np.where((freq > 0) & (freq < len(cand)), freq, 0)   # belirsiz harfler
-        score = presence.astype(np.int64) @ weights + 0.5 * _is_candidate(env)  # eşitlikte aday
+        weights = np.where((freq > 0) & (freq < len(cand)), freq, 0)
+        score = presence.astype(np.int64) @ weights + 0.5 * _is_candidate(env)  # eşitlikte aday tercih et
         return int(np.argmax(score))
 
 
 def default_agents(seed: int = 0) -> list[Agent]:
-    """run_baselines.py'nin kullandığı ajan listesi."""
+    """run_baselines.py ve visualize.py tarafından kullanılan standart ajan listesi."""
     return [RandomConsistent(seed), LetterFrequency(), EntropySolver(), Minimax(), RuleBasedExpert()]

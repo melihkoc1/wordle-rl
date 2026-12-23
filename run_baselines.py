@@ -21,11 +21,12 @@ import numpy as np
 from baselines import default_agents
 from wordle_env import EnvConfig, WordleEnv, evaluate
 
+# Özetlenecek değerlendirme metrikleri
 METRICS = ["mean_guesses", "solve_rate", "worst_case", "mean_reward"]
 
 
 def run(config: EnvConfig, seeds: list[int], episodes: int, split: str) -> list[dict]:
-    """Her (seed, ajan) çifti için evaluate() sonucunu satır olarak döndürür."""
+    """Her (seed, ajan) çifti için evaluate() sonucunu satır sözlüğü olarak döndürür."""
     rows = []
     for seed in seeds:
         env = WordleEnv(config=config, split=split, seed=seed)
@@ -38,9 +39,9 @@ def run(config: EnvConfig, seeds: list[int], episodes: int, split: str) -> list[
 
 
 def summarize(rows: list[dict]) -> list[dict]:
-    """Ajan başına seed'ler arası ortalama ve std."""
+    """Ajan başına seed'ler arası ortalama, standart sapma ve en kötü durumu hesaplar."""
     summary = []
-    for name in dict.fromkeys(r["agent"] for r in rows):         # sıra korunur
+    for name in dict.fromkeys(r["agent"] for r in rows):         # eklenme sırası korunur
         sub = [r for r in rows if r["agent"] == name]
         row = {"agent": name, "n_seeds": len(sub)}
         for m in METRICS:
@@ -53,6 +54,7 @@ def summarize(rows: list[dict]) -> list[dict]:
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
+    """Satır sözlüklerini başlık satırıyla birlikte CSV dosyasına yazar."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -61,6 +63,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 
 def print_summary(summary: list[dict]) -> None:
+    """Özet tabloyu terminale okunabilir biçimde yazdırır."""
     print("\n=== Özet (5 seed ortalaması ± std, test kümesi) ===")
     print(f"{'Ajan':<18}{'Ort. tahmin':>16}{'6 tahminde çözme':>20}{'En kötü durum':>15}")
     for s in summary:
@@ -71,6 +74,7 @@ def print_summary(summary: list[dict]) -> None:
 
 
 def main() -> None:
+    """Komut satırı argümanlarını ayrıştırır, deneyleri çalıştırır ve CSV'lere kaydeder."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", default="config.json")
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])

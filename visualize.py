@@ -19,7 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use("Agg")  # Arayüzsüz (sunucu/terminal) ortamlarda grafik çizmek için
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -27,7 +27,7 @@ from baselines import default_agents
 from meta_controller import MetaControllerAgent, load_config
 from wordle_env import EnvConfig, WordleEnv
 
-COLORS = {0: "#787c7e", 1: "#c9b458", 2: "#6aaa64"}     # gri / sarı / yeşil
+COLORS = {0: "#787c7e", 1: "#c9b458", 2: "#6aaa64"}     # Wordle karo renkleri: gri / sarı / yeşil
 AGENT_COLORS = ["#9aa0a6", "#4e79a7", "#59a14f", "#e15759", "#b07aa1", "#f28e2b"]
 
 
@@ -37,6 +37,7 @@ def make_run_dir(base_outdir: str, tag: str | None = None) -> Path:
     folder_name = f"run_{timestamp}_{tag}" if tag else f"run_{timestamp}"
     out = Path(base_outdir) / folder_name
     counter = 1
+    # Aynı saniye içinde tekrar çalıştırılırsa sayaç ekleyerek çakışmayı önle
     while out.exists():
         out = Path(base_outdir) / f"{folder_name}_{counter}"
         counter += 1
@@ -45,7 +46,7 @@ def make_run_dir(base_outdir: str, tag: str | None = None) -> Path:
 
 
 def train_q_agent(env_cfg: EnvConfig, rl_cfg: dict, seed: int) -> tuple[MetaControllerAgent, list[int]]:
-    """Q-Learning MetaController ajanını eğitim kümesinde eğitir."""
+    """Q-Learning MetaController ajanını eğitim kümesinde eğitir ve öğrenme geçmişini döndürür."""
     train_env = WordleEnv(config=env_cfg, split="train", seed=seed)
     agent = MetaControllerAgent(
         alpha=rl_cfg["alpha"],
@@ -87,10 +88,12 @@ def collect(config, rl_cfg, seeds, episodes):
                 cands, done = [env.n_words], False
                 while not done:
                     obs, _, done, _, info = env.step(agent.act(obs, env))
+                    # Kelime bulunduğunda kalan aday sayısını 0 olarak kaydet
                     cands.append(0 if info["solved"] else info["n_candidates"])
                 g = env.turn if info["solved"] else config.max_turns + 1
                 d["guesses"].append(g)
                 seed_g.append(g)
+                # Tüm episode'ları aynı uzunluğa (max_turns + 1) tamamla
                 pad_val = 0 if info["solved"] else cands[-1]
                 d["cands"].append(cands + [pad_val] * (config.max_turns + 1 - len(cands)))
             d["per_seed"][seed] = float(np.mean(seed_g))
@@ -99,6 +102,7 @@ def collect(config, rl_cfg, seeds, episodes):
 
 
 def fig_means(data, out):
+    """Ajan başına seed'ler arası ortalama tahmin ve standart sapmayı çubuk grafik olarak çizer."""
     names = list(data)
     means = [np.mean(list(data[n]["per_seed"].values())) for n in names]
     stds = [np.std(list(data[n]["per_seed"].values())) for n in names]
@@ -114,6 +118,7 @@ def fig_means(data, out):
 
 
 def fig_distribution(data, out, max_turns):
+    """Kaç tahminde çözüldüğünün yüzdelik dağılım grafiğini çizer."""
     names = list(data)
     xs = np.arange(1, max_turns + 2)
     width = 0.85 / len(names)
@@ -130,6 +135,7 @@ def fig_distribution(data, out, max_turns):
 
 
 def fig_candidates(data, out, max_turns):
+    """Her tahminden sonra kalan ortalama aday sayısını symlog ölçekte çizer (0 dahil)."""
     fig, ax = plt.subplots(figsize=(9, 4.5))
     for i, n in enumerate(data):
         m = np.mean(data[n]["cands"], axis=0)[:max_turns + 1]
@@ -142,7 +148,7 @@ def fig_candidates(data, out, max_turns):
 
 
 def fig_learning_curve(q_curves, out, window=100):
-    """Q-Learning için seed'ler arası ortalama öğrenme eğrisi."""
+    """Q-Learning için seed'ler arası ortalama öğrenme eğrisini ve hareketli ortalamayı çizer."""
     arr = np.array(q_curves, dtype=float)   # (n_seeds, n_episodes)
     mean_ep = arr.mean(axis=0)
     ma = np.convolve(mean_ep, np.ones(window) / window, mode="valid")
@@ -167,12 +173,14 @@ def play(agent, env, secret):
     while not done:
         a = agent.act(obs, env)
         obs, _, done, _, info = env.step(a)
+        # Kelime bulunduğunda kalan aday sayısını 0 göster
         n_cand = 0 if info["solved"] else info["n_candidates"]
         rows.append((env.words[a], info["pattern"], n_cand))
     return rows
 
 
 def draw_row(ax, y, word, pattern, x0=0.0):
+    """Tek bir Wordle tahmin satırını renkli karolar ve harflerle çizer."""
     for i, (ch, st) in enumerate(zip(word, pattern)):
         ax.add_patch(plt.Rectangle((x0 + i * 1.1, y), 1, 1, color=COLORS[st]))
         ax.text(x0 + i * 1.1 + .5, y + .5, ch.upper(), color="white", ha="center", va="center",
@@ -180,6 +188,7 @@ def draw_row(ax, y, word, pattern, x0=0.0):
 
 
 def fig_example(config, rl_cfg, seed, secret, out):
+    """Aynı gizli kelimede tüm ajanların tahminlerini yan yana Wordle tahtaları olarak çizer."""
     q_agent, _ = train_q_agent(config, rl_cfg, seed=seed)
     env = WordleEnv(config=config, split="all", seed=seed)
     agents = default_agents(seed) + [q_agent]
@@ -199,6 +208,7 @@ def fig_example(config, rl_cfg, seed, secret, out):
 
 
 def main():
+    """Komut satırı argümanlarını okur, tüm verileri toplar ve 5 grafiği kaydeder."""
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="config.json")
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])

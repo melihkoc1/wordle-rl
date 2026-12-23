@@ -1,3 +1,19 @@
+"""
+meta_controller.py
+==================
+Kelime yerine strateji (EntropySolver, Minimax, LetterFrequency, RandomConsistent)
+seçen Tabular Q-Learning Meta-Kontrolcü ajanı.
+
+Özellikler
+----------
+* Ayrıklaştırılmış durum: (kalan aday sayısı kovası, tur numarası 1-6, bilinen yeşil sayısı 0-5)
+* Epsilon-greedy keşif/sömürü (üstel veya lineer decay)
+* Öğrenme eğrisi kaydı (results/learning_curve.csv)
+* Q-tablosunu CSV ve okunabilir Türkçe metin olarak dışa aktarma (results/q_policy.csv / .txt)
+* Ablation çalışması (tur numarası çıkarılmış durum temsili)
+* 5 seed üzerinde stratejilerin tek başına vs Meta-Kontrolcü karşılaştırması
+* Hiperparametre taraması (alpha ve epsilon_decay için küçük grid search)
+"""
 import csv
 import json
 import os
@@ -7,7 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-# Mevcut proje modüllerinizden içe aktarmalar
+# Mevcut proje modüllerinden içe aktarmalar
 from wordle_env import EnvConfig, WordleEnv, evaluate
 from baselines import (
     EntropySolver,
@@ -18,7 +34,7 @@ from baselines import (
 
 
 def load_config(config_path: str = "config.json") -> Tuple[EnvConfig, Dict[str, Any]]:
-    """config.json dosyasından hem EnvConfig hem Q-learning ayarlarını okur."""
+    """config.json dosyasından hem EnvConfig hem de Q-learning hiperparametrelerini okur."""
     rl_defaults: Dict[str, Any] = {
         "alpha": 0.1,
         "gamma": 0.95,
@@ -34,6 +50,7 @@ def load_config(config_path: str = "config.json") -> Tuple[EnvConfig, Dict[str, 
     if os.path.exists(config_path):
         with open(config_path, "r", encoding="utf-8") as f:
             raw = json.load(f)
+        # EnvConfig alanları ile RL alanlarını ayır
         env_fields = {
             "step_reward",
             "win_reward",
@@ -51,7 +68,7 @@ def load_config(config_path: str = "config.json") -> Tuple[EnvConfig, Dict[str, 
 
 
 def get_candidate_bucket(n_candidates: int) -> str:
-    """Kalan aday sayısını belirtilen kovalara ayrıklaştırır."""
+    """Kalan aday sayısını tabular Q-learning için ayrık kovalara böler."""
     if n_candidates <= 1:
         return "1"
     elif n_candidates == 2:
@@ -69,17 +86,17 @@ def get_candidate_bucket(n_candidates: int) -> str:
 
 
 def count_known_greens(obs: np.ndarray) -> int:
-    """
-    26x3 binary harf matrisinden bilinen yeşil (doğru yerde) harf sayısını çıkarır.
-    Ortak arayüz: gözlem vektörünün ilk 78 elemanı 26x3'lük (yok, yanlış yer, doğru yer) matrisidir.
+    """26x3 binary harf matrisinden bilinen yeşil (doğru yerde) harf sayısını çıkarır.
+
+    Gözlem vektörünün ilk 78 elemanı 26x3'lük (yok, yanlış yer, doğru yer) matrisidir.
     """
     letter_matrix = obs[:78].reshape(26, 3)
     return int(np.sum(letter_matrix[:, 2] > 0.5))
 
 
 class MetaControllerAgent:
-    """
-    Kelime yerine 4 temel stratejiden birini seçen Tabular Q-Learning ajanı.
+    """Kelime yerine 4 temel stratejiden birini seçen Tabular Q-Learning ajanı.
+
     evaluate(agent, env, n_episodes, seed) ile uyumlu act(obs, env) arayüzüne sahiptir.
     """
 
@@ -102,14 +119,14 @@ class MetaControllerAgent:
         opening_word: Optional[str] = "raise",
         seed: int = 0,
     ):
-        self.alpha = alpha
-        self.gamma = gamma
-        self.epsilon = epsilon_start
+        self.alpha = alpha                      # Öğrenme oranı
+        self.gamma = gamma                      # İndirgeme faktörü
+        self.epsilon = epsilon_start            # Güncel keşif oranı
         self.epsilon_start = epsilon_start
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
-        self.decay_type = decay_type  # "exp" veya "linear"
-        self.use_turn_in_state = use_turn_in_state
+        self.decay_type = decay_type            # "exp" (üstel) veya "linear" (lineer)
+        self.use_turn_in_state = use_turn_in_state  # False ise ablation modu
         self.rng = np.random.default_rng(seed)
 
         # baselines.py içindeki kurucu imzalarına uygun strateji nesneleri
@@ -121,27 +138,27 @@ class MetaControllerAgent:
         ]
         self.n_actions = len(self.strategies)
 
-        # Q-tablosu: state_tuple -> np.ndarray(4)
+        # Q-tablosu: state_tuple -> np.ndarray(4) (her strateji için Q değeri)
         self.q_table: Dict[Tuple, np.ndarray] = defaultdict(
             lambda: np.zeros(self.n_actions, dtype=np.float64)
         )
 
     def reset(self) -> None:
-        """evaluate() çağrısı öncesi uyumluluk için."""
+        """evaluate() çağrısı öncesi arayüz uyumluluğu için boş kanca."""
         pass
 
     def get_state(self, obs: np.ndarray, env: WordleEnv) -> Tuple:
-        """
-        Ortam ve gözlemden ayrıklaştırılmış durumu oluşturur.
-        Normal: (aday_kovası, tur_numarası, bilinen_yeşil_sayısı)
-        Ablation (use_turn_in_state=False): (aday_kovası, bilinen_yeşil_sayısı)
+        """Ortam ve gözlemden ayrıklaştırılmış durumu oluşturur.
+
+        Normal   : (aday_kovası, tur_numarası, bilinen_yeşil_sayısı)
+        Ablation : (aday_kovası, bilinen_yeşil_sayısı)
         """
         cand_bucket = get_candidate_bucket(env.n_candidates)
 
-        # Tur numarası (1-6)
+        # Tur numarası (1-6 aralığında sınırlandırılmış)
         turn = max(1, min(6, env.turn + 1))
 
-        # Bilinen yeşil sayısı (0-5)
+        # Bilinen yeşil sayısı (0-5 aralığında sınırlandırılmış)
         n_greens = min(5, count_known_greens(obs))
 
         if self.use_turn_in_state:
@@ -154,6 +171,7 @@ class MetaControllerAgent:
             return int(self.rng.integers(self.n_actions))
         q_vals = self.q_table[state]
         max_q = np.max(q_vals)
+        # Eşitlik durumunda rastgele seçim yaparak yanlılığı önle
         best_actions = np.flatnonzero(np.isclose(q_vals, max_q))
         return int(self.rng.choice(best_actions))
 
@@ -171,14 +189,14 @@ class MetaControllerAgent:
         next_state: Tuple,
         done: bool,
     ) -> None:
-        """Standart Tabular Q-Learning güncelleme kuralı."""
+        """Standart Tabular Q-Learning güncelleme kuralı (TD hatası ile)."""
         best_next_q = 0.0 if done else float(np.max(self.q_table[next_state]))
         td_target = reward + self.gamma * best_next_q
         td_error = td_target - self.q_table[state][action_idx]
         self.q_table[state][action_idx] += self.alpha * td_error
 
     def decay_epsilon(self, episode: int, total_episodes: int) -> None:
-        """Üstel veya lineer epsilon azaltma."""
+        """Epsilon değerini üstel veya lineer olarak minimum seviyeye kadar azaltır."""
         if self.decay_type == "linear":
             frac = min(1.0, episode / max(1, total_episodes))
             self.epsilon = max(
@@ -202,6 +220,7 @@ class MetaControllerAgent:
             while not done:
                 state = self.get_state(obs, env)
                 strat_idx = self.select_strategy_idx(state, explore=True)
+                # Seçilen stratejinin önerdiği kelimeyi ortama uygula
                 word_action = self.strategies[strat_idx].act(obs, env)
 
                 next_obs, reward, terminated, truncated, _ = env.step(word_action)
@@ -231,7 +250,7 @@ class MetaControllerAgent:
         csv_path: str = "results/q_policy.csv",
         txt_path: str = "results/q_policy.txt",
     ) -> None:
-        """Q tablosunu CSV ve hocaya sunulabilir okunabilir metin dosyasına döker."""
+        """Öğrenilen Q tablosunu CSV ve hocaya sunulabilir okunabilir metin dosyasına döker."""
         os.makedirs(os.path.dirname(csv_path) or ".", exist_ok=True)
         sorted_states = sorted(self.q_table.keys())
 
@@ -274,7 +293,7 @@ def save_learning_curve(
     out_path: str = "results/learning_curve.csv",
     window: int = 100,
 ) -> None:
-    """Episode başına tahmin sayısı ve 100 episode hareketli ortalamayı kaydeder."""
+    """Episode başına tahmin sayısını ve hareketli ortalamasını CSV dosyasına kaydeder."""
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -294,7 +313,7 @@ def run_comparison(
     opening_word: Optional[str] = "raise",
     out_path: str = "results/meta_comparison.csv",
 ) -> None:
-    """Tek başına stratejiler vs Meta-Kontrolcü vs Ablation karşılaştırması (5 seed)."""
+    """Tek başına stratejiler, Tam Meta-Kontrolcü ve Ablation ajanını 5 seed üzerinde karşılaştırır."""
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     agents: Dict[str, Any] = {
         "EntropySolver": EntropySolver(opening=opening_word),
@@ -344,7 +363,7 @@ def run_grid_search(
     opening_word: Optional[str] = "raise",
     out_path: str = "results/grid_search.csv",
 ) -> Tuple[float, float]:
-    """alpha ve epsilon_decay için küçük grid search."""
+    """alpha ve epsilon_decay kombinasyonları üzerinde küçük bir grid search yapar."""
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     print("\n=== HİPERPARAMETRE TARAMASI (GRID SEARCH) ===")
     best_score = float("inf")
@@ -380,6 +399,7 @@ def run_grid_search(
 
 
 def main() -> None:
+    """Ana akış: eğitim, politika çıktısı, ablation, karşılaştırma ve grid search."""
     env_cfg, rl_cfg = load_config("config.json")
     os.makedirs("results", exist_ok=True)
 
