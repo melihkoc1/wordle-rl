@@ -1,0 +1,2 @@
+agent,n_seeds,mean_guesses_mean,mean_guesses_std,solve_rate_mean,solve_rate_std,worst_case_mean,worst_case_std,mean_reward_mean,mean_reward_std,worst_case_max
+MaskablePPO,5,3.435,0.09715966241192903,1.0,0.0,5.4,0.4898979485566356,6.565,0.09715966241192901,6

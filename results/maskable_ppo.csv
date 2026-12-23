@@ -1,0 +1,6 @@
+agent,seed,split,mean_guesses,solve_rate,worst_case,mean_reward,n_episodes
+MaskablePPO,0,test,3.47,1.0,5,6.53,200
+MaskablePPO,1,test,3.28,1.0,5,6.72,200
+MaskablePPO,2,test,3.48,1.0,6,6.52,200
+MaskablePPO,3,test,3.38,1.0,5,6.62,200
+MaskablePPO,4,test,3.565,1.0,6,6.435,200
