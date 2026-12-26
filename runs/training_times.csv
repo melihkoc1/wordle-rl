@@ -1,0 +1,5 @@
+experiment,seed,timesteps,minutes
+mask1_ent0.01,1,500000,10.504
+mask1_ent0.01,2,500000,11.494
+mask1_ent0.01,3,500000,12.118
+mask1_ent0.01,4,500000,10.672

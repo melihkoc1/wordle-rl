@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordle RL</title>
+<style>
+:root {
+  --bg:#f6f7f8; --panel:#fff; --ink:#1b1d1f; --muted:#5d646b; --line:#d5d9dd;
+  --green:#3f8550; --yellow:#a87f13; --gray:#6d757c; --focus:#2458c5; --error:#b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#141618; --panel:#1d2023; --ink:#eceef0; --muted:#a3abb2; --line:#363b40;
+          --gray:#50575d; --focus:#8ab0ff; --error:#ff9a92; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+h1 { font-size:1.5rem; margin:0 0 20px; }
+h2 { font-size:1.15rem; margin:0; }
+fieldset { border:0; padding:0; margin:0; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+legend { padding:0; margin-bottom:8px; font-weight:600; }
+.algo { position:relative; display:block; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; cursor:pointer; }
+.algo input { position:absolute; opacity:0; }
+.algo b, .algo small { display:block; }
+.algo small { color:var(--muted); }
+.algo:has(:checked) { border-color:var(--focus); box-shadow:inset 0 0 0 1px var(--focus); }
+.algo:has(:focus-visible), button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+#desc { color:var(--muted); margin:14px 0 18px; max-width:70ch; min-height:3em; }
+form { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+form label { display:grid; gap:4px; font-size:.875rem; color:var(--muted); }
+input[type=text], select, button { font:inherit; height:42px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:0 12px; }
+input[type=text] { width:210px; }
+button { cursor:pointer; font-weight:600; }
+button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+button:disabled { opacity:.5; cursor:default; }
+#status { min-height:1.5em; margin:12px 0; }
+#status.error { color:var(--error); }
+.out { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:36px; border-top:1px solid var(--line); padding-top:22px; }
+#board { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px; }
+#board li { display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:center; min-height:50px; }
+.tiles { display:flex; gap:5px; }
+.tile { width:48px; height:48px; display:grid; place-items:center; border:2px solid var(--line); border-radius:4px; font-weight:700; font-size:1.4rem; }
+.p0,.p1,.p2 { color:#fff; border-color:transparent; }
+.p0 { background:var(--gray); } .p1 { background:var(--yellow); } .p2 { background:var(--green); }
+.meta { font-size:.875rem; line-height:1.35; }
+.meta span { display:block; color:var(--muted); }
+#result { margin:14px 0 0; font-weight:600; min-height:1.5em; }
+.muted { color:var(--muted); font-size:.875rem; margin:6px 0 0; }
+table { width:100%; border-collapse:collapse; margin-top:14px; font-size:.9rem; font-variant-numeric:tabular-nums; }
+th,td { text-align:right; padding:7px 0 7px 8px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:500; }
+th:first-child, td:first-child { text-align:left; padding-left:0; }
+@media (max-width:760px) { fieldset { grid-template-columns:1fr 1fr; } .out { grid-template-columns:1fr; } }
+@media (max-width:440px) { .tile { width:38px; height:38px; font-size:1.1rem; } #board li { gap:10px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Wordle RL</h1>
+  <fieldset id="algos"><legend>Algoritma</legend></fieldset>
+  <p id="desc"></p>
+  <form id="form">
+    <label>Gizli kelime
+      <input type="text" id="word" list="words" maxlength="5" placeholder="Boşsa rastgele" autocomplete="off" spellcheck="false">
+    </label>
+    <datalist id="words"></datalist>
+    <label>Model seed’i <select id="seed"></select></label>
+    <button class="primary" id="play">Oynat</button>
+    <button type="button" id="eval">Test kümesinde ölç</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div class="out">
+    <section>
+      <h2 id="title">Oyun</h2>
+      <ol id="board"></ol>
+      <p id="result" aria-live="polite"></p>
+    </section>
+    <section>
+      <h2>Test sonuçları</h2>
+      <table>
+        <thead><tr><th>Algoritma</th><th>Seed</th><th>Ort. tahmin</th><th>Çözme</th></tr></thead>
+        <tbody id="scores"><tr><td colspan="4">Henüz ölçüm yok.</td></tr></tbody>
+      </table>
+      <p class="muted">Eğitimde gizli kelime olmamış 100 kelimenin her biri bir kez oynanır; çözülemeyen oyun 7 tahmin sayılır.
+        Masked DQN farklı bir kelime listesi kullandığından onun sonucu diğerleriyle birebir karşılaştırılamaz.</p>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const stepDelay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
+const scores = new Map();
+let algos = [], current = null, busy = false;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function status(text, error = false) {
+  $("status").textContent = text;
+  $("status").className = error ? "error" : "";
+}
+function refresh() {
+  const off = busy || !current?.seeds.length;
+  for (const id of ["play", "eval", "word", "seed"]) $(id).disabled = off;
+  document.querySelectorAll("[name=algo]").forEach(r => r.disabled = busy);
+}
+async function run(cmd, extra = {}) {
+  const r = await fetch("/api/run", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({algo: current.id, seed: +$("seed").value, cmd, ...extra}),
+  });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+async function task(message, fn) {
+  busy = true; refresh(); status(message);
+  try { await fn(); status(""); }
+  catch (e) {
+    status(e instanceof TypeError ? "Sunucuya ulaşılamadı. ui/app.py çalışıyor mu?" : e.message, true);
+  }
+  busy = false; refresh();
+}
+
+function emptyBoard() {
+  $("board").replaceChildren(...Array.from({length: 6}, () => {
+    const li = el("li"), tiles = el("div", "tiles");
+    for (let i = 0; i < 5; i++) tiles.append(el("div", "tile"));
+    li.append(tiles, el("div", "meta"));
+    return li;
+  }));
+  $("result").textContent = "";
+}
+async function showGame(g, name) {
+  $("title").textContent = `${name}, gizli kelime: ${g.secret.toUpperCase()}`;
+  const names = ["yok", "yanlış yerde", "doğru yerde"];
+  for (const [i, s] of g.steps.entries()) {
+    const li = $("board").children[i];
+    [...li.querySelectorAll(".tile")].forEach((t, k) => {
+      t.textContent = s.word[k].toUpperCase();
+      t.classList.add("p" + s.pattern[k]);
+      t.setAttribute("aria-label", `${s.word[k]}, ${names[s.pattern[k]]}`);
+      t.setAttribute("role", "img");
+    });
+    li.querySelector(".meta").append(`Aday: ${s.before} → ${s.after}`, el("span", "", s.note));
+    if (i < g.steps.length - 1) await sleep(stepDelay);
+  }
+  $("result").textContent = (g.solved ? `${g.steps.length} tahminde çözdü.` : "6 tahminde çözemedi.")
+    + (g.in_test ? "" : " Bu kelime modelin eğitim kümesindeydi.");
+}
+function showScores() {
+  $("scores").replaceChildren(...[...scores.values()].map(s => {
+    const tr = el("tr");
+    tr.append(el("td", "", s.name), el("td", "", s.seed), el("td", "", s.mean.toFixed(2)),
+              el("td", "", "%" + (100 * s.solve_rate).toFixed(0)));
+    return tr;
+  }));
+}
+
+async function select(id) {
+  // Modeller sayfa açıkken eğitilmiş olabilir; listeyi tazele
+  try { algos = await (await fetch("/api/algos")).json(); }
+  catch { return status("Sunucuya ulaşılamadı. ui/app.py çalışıyor mu?", true); }
+  current = algos.find(a => a.id === id);
+  $("desc").textContent = current.desc;
+  $("seed").replaceChildren(...current.seeds.map(s => new Option(s, s)));
+  $("words").replaceChildren();
+  $("title").textContent = "Oyun";
+  emptyBoard(); refresh();
+  if (!current.seeds.length) return status(current.fix, true);
+  await task(`${current.name} yükleniyor…`, async () => {
+    const {words} = await run("words");
+    $("words").replaceChildren(...words.map(w => new Option(w, w)));
+  });
+}
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (busy) return;
+  emptyBoard(); $("title").textContent = "Oyun";
+  task(`${current.name} oynuyor…`, async () => showGame(await run("play", {word: $("word").value}), current.name));
+});
+$("eval").addEventListener("click", () =>
+  task(`${current.name} test kelimelerini oynuyor…`, async () => {
+    const r = await run("evaluate"), seed = $("seed").value;
+    scores.set(current.id + seed, {...r, name: current.name, seed});
+    showScores();
+  }));
+
+(async () => {
+  emptyBoard(); refresh();
+  try { algos = await (await fetch("/api/algos")).json(); }
+  catch { return status("Sunucuya ulaşılamadı. ui/app.py çalışıyor mu?", true); }
+  for (const a of algos) {
+    const label = el("label", "algo"), input = el("input");
+    Object.assign(input, {type: "radio", name: "algo", value: a.id});
+    input.addEventListener("change", () => select(a.id));
+    label.append(input, el("b", "", a.name), el("small", "", a.branch));
+    $("algos").append(label);
+  }
+  document.querySelector("[name=algo]").checked = true;
+  select(algos[0].id);
+})();
+</script>
+</body>
+</html>
